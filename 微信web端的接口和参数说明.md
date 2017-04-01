@@ -1,12 +1,15 @@
-第一步：登陆
-1、get访问微信首页https://wx.qq.com
+# 登陆准备阶段
 
-    提供session、headers
+## 微信首页
+	get
+	https://wx.qq.com
+    提供headers
     用途：获取cookie
-    后续访问必须带session、headers、cookie这三个参数，并保持不变
+    后续访问必须带headers、cookie参数
 
-2、get访问https://wx.qq.com/jslogin
-
+## 获取二维码uuid
+	get
+	https://wx.qq.com/jslogin
     get参数分别是
         appid：值为自定义，格式为wx782c26e4c19acffb
         fun：值为new
@@ -16,13 +19,13 @@
     完整的URL例子https://wx2.qq.com/jslogin?redirect_uri=https%3A%2F%2Fwx.qq.com%2Fcgi-bin%2Fmmwebwx-bin%2Fwebwxnewloginpage&appid=wx782c26e4c19acffb&lang=en_US&_=1485065568&fun=new
     用途：获取二维码uuid
 
-3、get访问https://wx.qq.com/qrcode/{{uuid}}
-
+## 下载和展示二维码
+	get
+	https://wx.qq.com/qrcode/{{uuid}}
     例子:https://wx2.qq.com/qrcode/AfdK5U5qyw==
-    用途：下载和展示二维码
 
-4、扫码和确认，访问https://wx.qq.com/cgi-bin/mmwebwx-bin/login，
-
+## 扫码和确认
+	访问https://wx.qq.com/cgi-bin/mmwebwx-bin/login
     get参数
         loginicon：值必须为true
         uuid：值为{{uuid}}
@@ -35,24 +38,27 @@
         201，扫码，未确认
         其他，未扫码或者其他原因
 
-第二步、初始化页面和获取登陆信息
+# 登陆初始化和获取登陆信息
 
-1、get访问{{redirect_uri}}
-
+## 登陆初始化
+	get
+	{{redirect_uri}}
     完整的URL例子：https://wx2.qq.com/cgi-bin/mmwebwx-bin/webwxnewloginpage?ticket=A0k1PKCiAX8_8nyisAG0R9d5@qrticket_0&uuid=AacJ62nlRg==&lang=en_US&scan=1485065793
     用途：返回登陆认证等信息，一个字典类型的json格式，下文用login_info表示
 
-2、post访问https://wx2.qq.com/cgi-bin/mmwebwx-bin/webwxinit?r=【当前时间戳】
-
+## 获取登陆信息
+	post
+	https://wx2.qq.com/cgi-bin/mmwebwx-bin/webwxinit?r=【当前时间戳】
     post参数为
         BaseRequest：通过1返回参数获取值
         例子：{"BaseRequest": {"DeviceID": "uKUD8e%2Bp7iXqNpbOuPTntL7OdbsfxEv5JdQjKtb7Mc%2FVQK2leE%2BRrNVkI5fQZZjB", "Sid": "xkQE8IoFPjwXEf2W", "Uin": "575635712", "Skey": "@crypt_2b05caf0_2290c785d1bc5646d2ff0ff771ec3324", "isgrayscale": "1"}}
     用途：返回微信用户信息、第一页好友信息、和BaseRequest、最新聊天信息等等
 
 
-第三步、获取好友信息
+# 获取好友信息
 
-    get访问https://wx.qq.com/webwxgetcontact
+    get
+	https://wx.qq.com/webwxgetcontact
     get参数
         r：值为当前时间戳
         seq：值为0
@@ -65,12 +71,11 @@
         NickName，个人设置的昵称，重复可能性很大
         Alias，微信号，如果没有设置为空，不会出现重复
         
-第四步、接受和发送新信息
+# 接受信息
 
-1、接受信息
-
-    1）、定时检查是否有新信息
-        get访问https://{{sync_url}}/synccheck
+## 定时检查是否有新信息
+        get
+		https://{{sync_url}}/synccheck
         get参数是：
             'r'        : 当前时间戳*1000
             'skey'     : login_info[skey]
@@ -81,7 +86,9 @@
             '_'        : 当前时间戳*1000
         完整的URL例子：https://webpush.wx2.qq.com/cgi-bin/mmwebwx-bin/synccheck?deviceid=e565817597249768&synckey=List_%5B%7B%27Key%27%3A+1%2C+%27Val%27%3A+645531166%7D%2C+%7B%27Key%27%3A+2%2C+%27Val%27%3A+645531276%7D%2C+%7B%27Key%27%3A+3%2C+%27Val%27%3A+645531125%7D%2C+%7B%27Key%27%3A+1000%2C+%27Val%27%3A+1485058018%7D%5D%7CCount_4&skey=%40crypt_2b05caf0_2290c785d1bc5646d2ff0ff771ec3324&sid=xkQE8IoFPjwXEf2W&r=1485065802608&_=1485065802608&uin=575635712    
         用途：返回最新信息数，0表示没有新消息
-    2）、获取新信息内容，post访问https://wx.qq.com/webwxsync?sid=login_info[sid]&skey=login_info[skey]&lang=en_US&pass_ticket=login_info[pass_ticket]
+## 获取新信息内容
+		post
+		https://wx.qq.com/webwxsync?sid=login_info[sid]&skey=login_info[skey]&lang=en_US&pass_ticket=login_info[pass_ticket]
         post参数为
             'BaseRequest' : login_info[BaseRequest]
             'SyncKey'     : login_info[SyncKey]
@@ -91,9 +98,10 @@
         用途：返回最新信息列表
         注意：群信息的发送者放在Content开头部分
 
-2、发送信息
+# 发送信息
 
-    post访问https://wx.qq.com/webwxsendmsg
+    post
+	https://wx.qq.com/webwxsendmsg
     post参数
             'BaseRequest': self.base_request,
             'Msg': {
@@ -106,3 +114,5 @@
                 },
             'Scene' : 0
         返回发送结果json字典
+
+![web页面登陆微信的流程](https://raw.githubusercontent.com/lykops/lykchat/master/doc/web页面登陆微信的流程.jpg)
